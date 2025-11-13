@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataViz Pro | Dynamic Graph Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #3b82f6; /* Blue */
+            --secondary-color: #10b981; /* Green */
+            --text-color: #1f2937;
+            --error-color: #ef4444;
+            --bg-light: #f0f2f5;
+            --shadow-light: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* --- Global Components --- */
+        .navbar {
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            padding: 15px 0;
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .logo span {
+            color: var(--secondary-color);
+        }
+
+        .nav-button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .nav-button:hover {
+            background-color: #2563eb;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 0 20px 40px;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            border-left: 6px solid var(--primary-color);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        
+        /* --- Homepage Specific Styling --- */
+        #homepage .hero {
+            background-color: #ffffff;
+            text-align: center;
+            padding: 80px 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        #homepage .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        #homepage .hero p {
+            font-size: 1.25rem;
+            color: #4b5563;
+            max-width: 700px;
+            margin: 0 auto 30px auto;
+        }
+
+        #homepage .cta-button {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        #homepage .cta-button:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+        }
+        
+        #homepage .features {
+            padding: 60px 20px;
+            max-width: 1100px;
+            margin: auto;
+            text-align: center;
+        }
+
+        #homepage .features h2 {
+            color: var(--text-color);
+            border-bottom: 3px solid var(--secondary-color);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        #homepage .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            text-align: left;
+        }
+
+        #homepage .feature-card {
+            border-top: 5px solid var(--primary-color);
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-light);
+            transition: transform 0.3s;
+        }
+        
+        #homepage .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        #homepage .icon {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+        
+        /* --- Generator Specific Styling --- */
+        #generator .header {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            padding: 10px 0;
+            margin-bottom: 20px;
+        }
+
+        #generator .header-content {
+            max-width: 1000px;
+            margin: auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #generator .header-content a {
+            text-decoration: none;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .controls-grid {
+                grid-template-columns: 1fr; 
+            }
+        }
+
+        input[type="file"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+            background-color: #f9fafb;
+        }
+
+        .select-group {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #d1d5db;
+            padding: 10px;
+            border-radius: 6px;
+            background-color: #f9fafb;
+        }
+        
+        /* Style for the custom checkbox/color picker line */
+        .y-axis-option {
+            display: flex;
+            align-items: center;
+            font-weight: 400;
+            margin: 5px 0;
+            cursor: pointer;
+        }
+
+        .y-axis-option label {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+        }
+        
+        .color-picker-group {
+            display: flex;
+            align-items: center;
+            margin-left: 10px;
+        }
+
+        .color-picker-group input[type="color"] {
+            width: 30px;
+            height: 30px;
+            padding: 2px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .text-input-group {
+            margin-bottom: 15px;
+        }
+        .text-input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        #generate-btn {
+            background-color: var(--secondary-color); 
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-top: 15px;
+        }
+
+        #generate-btn:hover {
+            background-color: #059669;
+        }
+
+        .error {
+            color: var(--error-color);
+            font-weight: bold;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 450px; 
+            width: 100%;
+        }
+
+        .chart-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: flex-end;
+        }
+        
+        .chart-controls button {
+            padding: 8px 15px;
+            border: 1px solid var(--primary-color);
+            border-radius: 6px;
+            background-color: white;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .chart-controls button:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        #data-preview-section {
+            border-left: 6px solid #f59e0b; 
+        }
+        #data-preview {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        #data-preview table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        #data-preview th, #data-preview td {
+            border: 1px solid #e5e7eb;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        #data-preview th {
+            background-color: #f3f4f6;
+            color: #4b5563;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 50px;
+        }
+
+        .footer a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div id="homepage">
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#homepage" class="logo">DataViz<span>Pro</span></a>
+            <a href="#generator" class="nav-button">Launch Generator</a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Visualize Your Data Instantly. Zero Code Required.</h1>
+        <p>Turn raw **CSV** and **JSON** files into beautiful, interactive charts in seconds. Simply upload, select your columns, and see the visualization.</p>
+        <a href="#generator" class="cta-button">Start Visualizing Now</a>
+    </section>
+
+    <section class="features">
+        <h2>Key Features</h2>
+        <div class="feature-grid">
+            
+            <div class="feature-card">
+                <div class="icon">📄</div>
+                <h3>Universal Data Support</h3>
+                <p>Seamlessly upload and parse data from the two most common formats: **CSV** and **JSON**.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="icon">📊</div>
+                <h3>Custom Charting</h3>
+                <p>Select columns, choose colors, and define custom titles for **Line**, **Bar**, or **Scatter** charts.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon">🔍</div>
+                <h3>Zoom & Download</h3>
+                <p>Easily **zoom in** and **pan** across your data. Download the final chart as a high-quality **PNG** image.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        &copy; 2025 DataViz Pro. Built with simplicity in mind.
+    </footer>
+</div>
+
+<div id="generator" style="min-height: 100vh; background-color: var(--bg-light);">
+    <header class="header">
+        <div class="header-content">
+            <h1>Dynamic Graph Generator</h1>
+            <a href="#homepage">← Back to Homepage</a>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <section id="step-1" class="card">
+            <h2>1. Upload Your Data</h2>
+            <input type="file" id="file-input" accept=".csv,.json">
+            <p style="color: #6b7260; font-size: 0.9rem;">Accepted formats: **.csv**, **.json**</p>
+        </section>
+
+        <section id="data-preview-section" class="card hidden">
+            <h2>Data Preview</h2>
+            <div id="data-preview"></div>
+        </section>
+
+        <section id="step-2" class="card hidden">
+            <h2>2. Configure Plot</h2>
+
+            <div class="controls-grid">
+                
+                <div>
+                    <label>X-Axis (Labels/Values)</label>
+                    <div id="x-axis-select" class="select-group">
+                        </div>
+                    <p style="font-size: 0.8rem; margin: 5px 0 0; color: #6b7260;">*Select one column for the X-axis.*</p>
+                </div>
+                
+                <div>
+                    <label>Y-Axes (Values & Colors)</label>
+                    <div id="y-axis-select" class="select-group">
+                        </div>
+                    <p style="font-size: 0.8rem; margin: 5px 0 0; color: #6b7260;">*Select one or more numeric columns.*</p>
+                </div>
+                
+                <div>
+                    <label for="chart-type-select">Chart Type</label>
+                    <select id="chart-type-select">
+                        <option value="line">Line Chart</option>
+                        <option value="bar">Bar Chart</option>
+                        <option value="scatter">Scatter Chart (X & Y must be numeric)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <hr style="margin: 20px 0; border-top: 1px solid #e5e7eb;">
+            
+            <h3>Chart Customization</h3>
+            <div class="customization-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                <div class="text-input-group">
+                    <label for="chart-title">Chart Title</label>
+                    <input type="text" id="chart-title" value="" placeholder="e.g., Sales vs. Price Trend">
+                </div>
+                <div class="text-input-group">
+                    <label for="x-label">X-Axis Label</label>
+                    <input type="text" id="x-label" value="" placeholder="e.g., Month">
+                </div>
+                <div class="text-input-group">
+                    <label for="y-label">Y-Axis Label</label>
+                    <input type="text" id="y-label" value="" placeholder="e.g., Revenue / Units">
+                </div>
+            </div>
+
+            <button id="generate-btn">Generate Chart</button>
+            <p id="error-message" class="error"></p>
+        </section>
+
+        <section id="step-3" class="card hidden">
+            <h2>3. Generated Chart</h2>
+            <div class="chart-container">
+                <canvas id="myChart"></canvas>
+            </div>
+            <div class="chart-controls">
+                <button id="zoom-in-btn">Zoom In</button>
+                <button id="zoom-out-btn">Zoom Out</button>
+                <button id="reset-zoom-btn">Reset Zoom</button>
+                <button id="download-btn">Download Graph (PNG)</button>
+            </div>
+        </section>
+
+    </div>
+</div>
+    
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.2/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+
+<script>
+    let rawData = [];
+    let columnNames = [];
+    let chartInstance = null; 
+
+    // DOM Elements (specific to the generator section)
+    const fileInput = document.getElementById('file-input');
+    const step2 = document.getElementById('step-2');
+    const step3 = document.getElementById('step-3');
+    const xSelectGroup = document.getElementById('x-axis-select');
+    const ySelectGroup = document.getElementById('y-axis-select');
+    const chartTypeSelect = document.getElementById('chart-type-select');
+    const generateBtn = document.getElementById('generate-btn');
+    const downloadBtn = document.getElementById('download-btn');
+    const resetZoomBtn = document.getElementById('reset-zoom-btn');
+    const zoomInBtn = document.getElementById('zoom-in-btn');
+    const zoomOutBtn = document.getElementById('zoom-out-btn');
+    const chartTitleInput = document.getElementById('chart-title');
+    const xLabelInput = document.getElementById('x-label');
+    const yLabelInput = document.getElementById('y-label');
+    
+    // Color palette for multiple datasets (lines)
+    const COLOR_PALETTE = [
+        '#FF6384', '#36A2EB', '#4BC0C0', 
+        '#FFCE56', '#9966FF', '#FF9F40', 
+        '#C9CBCF', '#6A6A6A'
+    ];
+
+    /**
+     * Shows a standard browser alert for errors and clears the inline message.
+     * @param {string} message 
+     */
+    function displayAlert(message) {
+        alert("DataViz Error: " + message);
+    }
+
+    // --- A. File Parsing Event Listener ---
+    fileInput.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const fileExtension = file.name.split('.').pop().toLowerCase();
+
+        if (fileExtension === 'csv') {
+            Papa.parse(file, {
+                header: true, dynamicTyping: true, skipEmptyLines: true,
+                complete: (results) => handleData(results.data, results.meta.fields)
+            });
+        } else if (fileExtension === 'json') {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const json = JSON.parse(e.target.result);
+                    if (Array.isArray(json) && json.length > 0) {
+                         const fields = Object.keys(json[0]);
+                         handleData(json, fields);
+                    } else {
+                         displayAlert("JSON file is empty or not in the expected array of objects format. Please check your data.");
+                    }
+                } catch (error) {
+                    displayAlert("Error parsing JSON file. Make sure it's valid JSON format.");
+                }
+            };
+            reader.readAsText(file);
+        } else {
+            displayAlert("Unsupported file type. Please upload a .csv or .json file.");
+        }
+    });
+
+    // --- B. Data Handling and UI Update ---
+    function handleData(data, fields) {
+        rawData = data.filter(row => Object.values(row).some(val => val !== null && val !== ''));
+        columnNames = fields.filter(col => col !== null && col !== undefined);
+
+        if (columnNames.length === 0 || rawData.length === 0) {
+            displayAlert("No valid data or columns found in the file. Check if your file has a header row.");
+            return;
+        }
+        
+        populateAxisSelectors();
+        
+        // Reset default labels based on data
+        if (columnNames.length > 0) {
+            chartTitleInput.value = `${columnNames[1] || 'Data'} vs ${columnNames[0] || 'Time'}`;
+            xLabelInput.value = columnNames[0] || '';
+            yLabelInput.value = columnNames[1] || '';
+        } else {
+            chartTitleInput.value = '';
+            xLabelInput.value = '';
+            yLabelInput.value = '';
+        }
+
+
+        step2.classList.remove('hidden');
+        step3.classList.add('hidden'); 
+        dataPreviewSection.classList.remove('hidden');
+        renderDataPreview(rawData);
+    }
+
+    function populateAxisSelectors() {
+        xSelectGroup.innerHTML = '';
+        ySelectGroup.innerHTML = '';
+        
+        columnNames.forEach((col, index) => {
+            // X-Axis (Radio Button - select one)
+            xSelectGroup.innerHTML += `
+                <label>
+                    <input type="radio" name="x-axis-radio" value="${col}" ${index === 0 ? 'checked' : ''}>
+                    ${col}
+                </label>
+            `;
+            
+            // Y-Axis (Checkbox and Color Picker)
+            const defaultColor = COLOR_PALETTE[index % COLOR_PALETTE.length];
+            ySelectGroup.innerHTML += `
+                <div class="y-axis-option">
+                    <label>
+                        <input type="checkbox" name="y-axis-checkbox" value="${col}">
+                        ${col}
+                    </label>
+                    <div class="color-picker-group">
+                        <input type="color" class="color-picker" data-col-name="${col}" value="${defaultColor}">
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function renderDataPreview(data) {
+        const previewData = data.slice(0, 10);
+        
+        let html = '<table><thead><tr>';
+        columnNames.forEach(col => { html += `<th>${col}</th>`; });
+        html += '</tr></thead><tbody>';
+
+        previewData.forEach(row => {
+            html += '<tr>';
+            columnNames.forEach(col => {
+                const value = row[col] === null || row[col] === undefined ? '' : row[col];
+                html += `<td>${value}</td>`;
+            });
+            html += '</tr>';
+        });
+
+        html += '</tbody></table>';
+        dataPreviewDiv.innerHTML = html;
+    }
+
+    // --- C. Chart Generation ---
+    generateBtn.addEventListener('click', generateChart);
+
+    function generateChart() {
+        const xKey = document.querySelector('input[name="x-axis-radio"]:checked')?.value;
+        const checkedYAxes = Array.from(document.querySelectorAll('input[name="y-axis-checkbox"]:checked'));
+        const yKeys = checkedYAxes.map(cb => cb.value);
+        const chartType = chartTypeSelect.value;
+        
+        if (!xKey || yKeys.length === 0 || rawData.length === 0) {
+            displayAlert("Please select one X-Axis and at least one Y-Axis column before generating the chart.");
+            return;
+        }
+        
+        // 1. Prepare Datasets 
+        let datasets;
+        let finalLabels = null; 
+        
+        // Get custom colors
+        const colorMap = {};
+        document.querySelectorAll('.color-picker').forEach(picker => {
+            colorMap[picker.dataset.colName] = picker.value;
+        });
+
+        if (chartType === 'scatter') {
+            
+            datasets = yKeys.map((yKey) => {
+                const color = colorMap[yKey];
+                
+                const scatterPoints = rawData.map(row => {
+                    const xValue = Number(row[xKey]);
+                    const yValue = Number(row[yKey]);
+                    
+                    if (!isNaN(xValue) && !isNaN(yValue) && row[xKey] !== null && row[yKey] !== null) {
+                        return { x: xValue, y: yValue };
+                    }
+                    return null;
+                }).filter(point => point !== null);
+
+                if (scatterPoints.length === 0) return null; 
+
+                return {
+                    label: yKey,
+                    data: scatterPoints,
+                    backgroundColor: color + '99', // Add 99 for 60% opacity
+                    borderColor: color,
+                    borderWidth: 1,
+                    pointRadius: 5,
+                    showLine: false
+                };
+            }).filter(dataset => dataset !== null);
+
+            if (datasets.length === 0) {
+                displayAlert(`Scatter Plot Error: No valid numeric data found for selected axes. Please ensure both '${xKey}' (X-Axis) and the selected Y-Axes columns contain only numbers.`);
+                return;
+            }
+            
+        } else {
+            // Line and Bar: standard multi-series preparation
+            datasets = yKeys.map((yKey) => {
+                const color = colorMap[yKey];
+                const plotData = rawData.filter(row => !isNaN(Number(row[yKey])) && row[yKey] !== null);
+                
+                if (plotData.length === 0) return null; 
+                
+                const values = plotData.map(row => Number(row[yKey]));
+
+                return {
+                    label: yKey,
+                    data: values,
+                    backgroundColor: chartType === 'bar' ? color + 'CC' : color + '66', // 80% or 40% opacity
+                    borderColor: color,
+                    borderWidth: 2,
+                    tension: chartType === 'line' ? 0.4 : 0, 
+                    pointRadius: chartType === 'line' ? 3 : 0,
+                    showLine: true 
+                };
+            }).filter(dataset => dataset !== null);
+
+            if (datasets.length === 0) {
+                 displayAlert("Data Error: The selected Y-Axis column(s) contain no valid numeric data to plot for this chart type.");
+                 return;
+            }
+
+            finalLabels = rawData.map(row => row[xKey]);
+        }
+        
+        // 2. Destroy old chart instance
+        if (chartInstance) {
+            chartInstance.destroy();
+        }
+        
+        // 3. Configure and Create New Chart
+        const isScatter = chartType === 'scatter';
+
+        // Get custom titles
+        const chartTitle = chartTitleInput.value || `${yKeys.join(', ')} vs. ${xKey} (${chartType.toUpperCase()})`;
+        const xLabel = xLabelInput.value || xKey;
+        const yLabel = yLabelInput.value || yKeys.join(' / ');
+
+
+        // Configure scales 
+        const scalesConfig = {
+            x: {
+                type: isScatter ? 'linear' : 'category', 
+                title: { display: true, text: xLabel, font: { weight: 'bold' } }
+            },
+            y: {
+                type: 'linear',
+                title: { display: true, text: yLabel, font: { weight: 'bold' } },
+                beginAtZero: true
+            }
+        };
+
+        const ctx = document.getElementById('myChart').getContext('2d');
+        chartInstance = new Chart(ctx, {
+            type: chartType,
+            data: {
+                labels: finalLabels,
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: chartTitle,
+                        font: { size: 16 }
+                    },
+                    legend: {
+                        display: datasets.length > 0
+                    },
+                    // Zoom/Pan is enabled for all remaining charts
+                    zoom: {
+                        pan: { enabled: true, mode: 'xy' },
+                        zoom: {
+                            wheel: { enabled: false },
+                            pinch: { enabled: false },
+                            mode: 'xy',
+                            speed: 0.1
+                        }
+                    }
+                },
+                scales: scalesConfig
+            }
+        });
+
+        // Ensure zoom buttons are visible
+        zoomInBtn.style.display = 'inline-block';
+        zoomOutBtn.style.display = 'inline-block';
+        resetZoomBtn.style.display = 'inline-block';
+
+        // Show the chart area
+        step3.classList.remove('hidden');
+    }
+    
+    // --- D. Download and Zoom Functions ---
+
+    // Download Chart Button
+    downloadBtn.addEventListener('click', () => {
+        if (!chartInstance) {
+            alert("Please generate a chart first.");
+            return;
+        }
+        const link = document.createElement('a');
+        link.download = `${chartTitleInput.value.replace(/\s/g, '_') || 'chart'}_${new Date().toISOString()}.png`;
+        link.href = chartInstance.toBase64Image('image/png', 1);
+        link.click();
+    });
+    
+    // Zoom Buttons
+    const zoomStep = 1.1;
+
+    zoomInBtn.addEventListener('click', () => {
+        if (chartInstance) {
+            chartInstance.zoom(zoomStep);
+        }
+    });
+
+    zoomOutBtn.addEventListener('click', () => {
+        if (chartInstance) {
+            chartInstance.zoom(1 / zoomStep);
+        }
+    });
+    
+    // Reset Zoom Button
+    resetZoomBtn.addEventListener('click', () => {
+        if (chartInstance) {
+            chartInstance.resetZoom();
+        }
+    });
+</script>
+</body>
+</html>
